@@ -133,3 +133,4 @@ warning; it mills cleanly with 0.15 mm.
 ## License
 
 MIT, see [LICENSE](LICENSE). The files in `examples/github_pcb-tools` come from another project under Apache License 2.0 (see `SOURCE.txt` there).
+The boards in `examples/tracespace_arduino-uno` and `examples/tracespace_clockblock` are larger test boards under Creative Commons Attribution-ShareAlike (see `SOURCE.txt` and `LICENSE` in each folder); they are not covered by the MIT license.

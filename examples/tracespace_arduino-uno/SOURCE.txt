@@ -1,0 +1,5 @@
+Source: https://github.com/tracespace/tracespace (packages/fixtures/boards/arduino-uno)
+Files are unmodified copies, downloaded 2026-12-23. Only the copper, outline and drill files were taken.
+License: Creative Commons Attribution-ShareAlike, see the LICENSE file in this folder.
+These files are NOT covered by the MIT license of this repository.
+Design: Arduino Uno reference design, http://www.arduino.cc

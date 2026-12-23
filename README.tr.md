@@ -118,3 +118,4 @@ GitHub kartında yalıtım aralığı ~0,203 mm olduğu için 0,2 mm takımla uy
 ## Lisans
 
 MIT, bkz. [LICENSE](LICENSE). `examples/github_pcb-tools` klasöründeki dosyalar başka bir projeden, Apache License 2.0 ile alınmıştır (oradaki `SOURCE.txt` dosyasına bakın).
+`examples/tracespace_arduino-uno` ve `examples/tracespace_clockblock` klasörlerindeki kartlar daha büyük deneme kartlarıdır ve Creative Commons Attribution-ShareAlike ile lisanslıdır (her klasördeki `SOURCE.txt` ve `LICENSE` dosyalarına bakın); MIT lisansı bunları kapsamaz.

@@ -188,6 +188,12 @@ public sealed class Project
 
     public string FirstFile => Files["copper"] != "" ? Files["copper"] : Files["edge"] != "" ? Files["edge"] : Files["drill"];
 
+    const double MinPathSize = 0.002;   // mm; offset leftovers smaller than this are dropped (they would be a bare plunge)
+
+    /// <summary>True for a path so small that every point rounds to (almost) one G-code coordinate.</summary>
+    static bool IsSpeck(List<Pt> p) =>
+        p.Max(q => q.X) - p.Min(q => q.X) < MinPathSize && p.Max(q => q.Y) - p.Min(q => q.Y) < MinPathSize;
+
     static int CountOuters(Paths64 paths) => paths.Count(p => Clipper.Area(p) > 0);
 
     public Result Compute(Settings cfg)
@@ -248,7 +254,7 @@ public sealed class Project
             {
                 double d = r + OffsetMargin + k * step;
                 res.Offsets.Add(d);
-                res.Isolation.Add(Offset(res.Copper, d).Select(ToMm).ToList());
+                res.Isolation.Add(Offset(res.Copper, d).Select(ToMm).Where(p => !IsSpeck(p)).ToList());
             }
             // Closing test: islands that merge after +d/-d cannot be separated by this tool
             int islands = CountOuters(res.Copper);

@@ -40,6 +40,8 @@ class Result:
     offsets: list = field(default_factory=list)     # offset distance of each pass (mm)
 
 
+MIN_PATH_SIZE = 0.002   # mm; offset leftovers smaller than this are dropped (they would be a bare plunge)
+
 def order_paths(paths, start=(0.0, 0.0)):
     """Nearest-neighbour ordering of closed paths; each starts at its nearest vertex."""
     remaining = list(paths)
@@ -69,6 +71,13 @@ def order_points(points, start=(0.0, 0.0)):
 
 def count_outers(paths):
     return sum(1 for p in paths if pc.Area(p) > 0)
+
+
+def is_speck(path):
+    """True for a path so small that every point rounds to (almost) one G-code coordinate."""
+    xs = [p[0] for p in path]
+    ys = [p[1] for p in path]
+    return max(xs) - min(xs) < MIN_PATH_SIZE and max(ys) - min(ys) < MIN_PATH_SIZE
 
 
 def path_length(path):
@@ -133,7 +142,8 @@ class Project:
             for k in range(max(1, int(cfg.passes))):
                 d = r + OFFSET_MARGIN + k * step
                 res.offsets.append(d)
-                res.isolation.append([to_mm(p) for p in offset(res.copper, d)])
+                paths = [to_mm(p) for p in offset(res.copper, d)]
+                res.isolation.append([p for p in paths if not is_speck(p)])
             # Closing test: islands that merge after +d/-d cannot be separated by this tool
             islands = count_outers(res.copper)
             d = r + OFFSET_MARGIN
