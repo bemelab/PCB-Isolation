@@ -1,0 +1,1 @@
+Bu klasordeki dosyalar (copper.GTL, bottom_copper.GBL, ncdrill.DRD) https://github.com/curtacircuitos/pcb-tools deposunun examples/gerbers klasorunden alinmistir (Apache License 2.0). Yalnizca deneme girdisi olarak kullanilir, degistirilmemistir.
