@@ -62,6 +62,23 @@ python verify.py --copper examples/sample_copper.gbr --drill examples/sample_dri
 G-code is in mm (G21), absolute (G90) and uses only G0/G1. When the drill diameter
 changes, GRBL gets `M0` (pause, change by hand) and Mach3/LinuxCNC get `Tn M6`.
 
+## C# version
+
+`csharp/PcbIsolation` is the same program in C# (.NET 10, WinForms) built on the real
+**Clipper2** NuGet package. It has the same window, languages, settings, controller
+profiles and output file names.
+
+```
+dotnet build csharp/PcbIsolation -c Release
+csharp\PcbIsolation\bin\Release\net10.0-windows\PcbIsolation.exe
+```
+
+With arguments it runs on the command line, using the same option names as the Python
+version (`--copper`, `--drill`, `--outline`, `--out`, `--name`, `--lang`, `--tool_dia` ...).
+Its G-code for all three test boards passed `verify.py`, which recomputes the copper
+with the independent Python code. It has no arc output either, and the limits below
+apply to it as well (except the Clipper version note).
+
 ## How it was verified
 
 Three boards were processed and `verify.py` passed on all of them: the sample in
@@ -110,4 +127,5 @@ warning; it mills cleanly with 0.15 mm.
 | `gcode.py` | G-code writer and controller profiles |
 | `i18n.py` | English and Turkish texts |
 | `verify.py` | Independent check of the generated G-code |
+| `csharp/PcbIsolation/` | C# (WinForms, Clipper2) version |
 | `examples/`, `output/` | Input files and the G-code generated from them |

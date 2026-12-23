@@ -62,6 +62,23 @@ G-code: mm (G21), mutlak (G90), yalnız G0/G1. Delik dosyasında çap değişimi
 `M0` (dur, elle değiştir), Mach3/LinuxCNC için `Tn M6` yazılır. G-code içindeki
 açıklama satırları her zaman İngilizcedir.
 
+## C# sürümü
+
+`csharp/PcbIsolation`, aynı programın C# (.NET 10, WinForms) sürümüdür ve gerçek
+**Clipper2** NuGet paketini kullanır. Pencere, diller, ayarlar, kontrolcü profilleri ve
+çıktı dosya adları aynıdır.
+
+```
+dotnet build csharp/PcbIsolation -c Release
+csharp\PcbIsolation\bin\Release\net10.0-windows\PcbIsolation.exe
+```
+
+Argüman verilirse komut satırında çalışır; seçenek adları Python sürümüyle aynıdır
+(`--copper`, `--drill`, `--outline`, `--out`, `--name`, `--lang`, `--tool_dia` ...).
+Üç deneme kartı için ürettiği G-code, bakırı bağımsız Python koduyla yeniden hesaplayan
+`verify.py` denetiminden geçti. Bunda da yay çıktısı yoktur ve aşağıdaki sınırlar
+(Clipper sürümü notu dışında) bunun için de geçerlidir.
+
 ## Doğrulama sonucu
 
 Üç kart işlendi ve `verify.py` hepsinde geçti: `examples/sample_*` örneği ve
