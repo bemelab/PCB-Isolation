@@ -1,13 +1,13 @@
-(PCB izolasyon frezeleme)
-(Profil: LinuxCNC, birim mm)
-(Takim capi 0.150 mm, derinlik 0.050 mm, 2 gecis, bindirme %25)
+(PCB isolation milling)
+(Profile: LinuxCNC, units mm)
+(Tool diameter 0.150 mm, depth 0.050 mm, 2 passes, overlap 25%)
 G21 G90 G17 G94
 G40 G49 G80
 G64 P0.01
 G0 Z2.000
 M3 S12000
 G4 P3
-(Gecis 1: bakirdan 0.078 mm)
+(Pass 1: 0.078 mm from copper)
 G0 X0.167 Y5.299
 G1 Z-0.050 F60.000
 G1 X0.224 Y5.298 F200.000
@@ -9273,7 +9273,7 @@ G1 X17.705 Y33.321
 G1 X17.708 Y33.332
 G1 X17.726 Y33.440
 G0 Z2.000
-(Gecis 2: bakirdan 0.191 mm)
+(Pass 2: 0.191 mm from copper)
 G0 X22.855 Y34.698
 G1 Z-0.050 F60.000
 G1 X22.856 Y34.707 F200.000

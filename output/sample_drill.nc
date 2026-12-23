@@ -1,12 +1,12 @@
-(PCB delik delme)
-(Profil: GRBL, birim mm)
-(Derinlik 1.800 mm; 6 delik, 2 farkli cap)
-(Ilk takim: 0.800 mm matkap)
+(PCB drilling)
+(Profile: GRBL, units mm)
+(Depth 1.800 mm; 6 holes, 2 diameters)
+(First tool: 0.800 mm drill)
 G21 G90 G17 G94
 G0 Z2.000
 M3 S12000
 G4 P3
-(T1: 0.800 mm, 4 delik)
+(T1: 0.800 mm, 4 holes)
 G0 X4.050 Y4.050
 G1 Z-1.800 F80.000
 G0 Z2.000
@@ -21,11 +21,11 @@ G1 Z-1.800 F80.000
 G0 Z2.000
 G0 Z2.000
 M5
-(TAKIM DEGISIMI: 1.000 mm matkap)
+(TOOL CHANGE: 1.000 mm drill)
 M0
 M3 S12000
 G4 P3
-(T2: 1.000 mm, 2 delik)
+(T2: 1.000 mm, 2 holes)
 G0 X4.050 Y16.050
 G1 Z-1.800 F80.000
 G0 Z2.000

@@ -1,11 +1,11 @@
-(PCB izolasyon frezeleme)
-(Profil: GRBL, birim mm)
-(Takim capi 0.200 mm, derinlik 0.050 mm, 2 gecis, bindirme %25)
+(PCB isolation milling)
+(Profile: GRBL, units mm)
+(Tool diameter 0.200 mm, depth 0.050 mm, 2 passes, overlap 25%)
 G21 G90 G17 G94
 G0 Z2.000
 M3 S12000
 G4 P3
-(Gecis 1: bakirdan 0.103 mm)
+(Pass 1: 0.103 mm from copper)
 G0 X3.336 Y3.346
 G1 Z-0.050 F60.000
 G1 X3.346 Y3.336 F200.000
@@ -1639,7 +1639,7 @@ G1 X27.898 Y11.688
 G1 X27.889 Y11.670
 G1 X27.883 Y11.650
 G0 Z2.000
-(Gecis 2: bakirdan 0.253 mm)
+(Pass 2: 0.253 mm from copper)
 G0 X27.734 Y11.670
 G1 Z-0.050 F60.000
 G1 X27.731 Y11.638 F200.000

@@ -1,14 +1,15 @@
-"""G-code yazici: GRBL / Mach3 / LinuxCNC profilleri. Birim mm, mutlak koordinat."""
+"""G-code writer with GRBL / Mach3 / LinuxCNC profiles. Units mm, absolute coordinates."""
 import math
 import os
 
-from takimyolu import sirala, nokta_sirala, yol_boyu
+from i18n import tr
+from toolpath import order_paths, order_points, path_length
 
-PROFILLER = {
-    # takim: True ise "Tn M6" yazilir; False ise M0 ile durup elle degisim beklenir.
-    'GRBL':     {'bas': ['G21 G90 G17 G94'], 'son': 'M30', 'takim': False},
-    'Mach3':    {'bas': ['G21 G90 G17 G94', 'G40 G49 G80'], 'son': 'M30', 'takim': True},
-    'LinuxCNC': {'bas': ['G21 G90 G17 G94', 'G40 G49 G80', 'G64 P0.01'], 'son': 'M2', 'takim': True},
+PROFILES = {
+    # tool_change True writes "Tn M6"; False writes M0 and waits for a manual change.
+    'GRBL':     {'header': ['G21 G90 G17 G94'], 'end': 'M30', 'tool_change': False},
+    'Mach3':    {'header': ['G21 G90 G17 G94', 'G40 G49 G80'], 'end': 'M30', 'tool_change': True},
+    'LinuxCNC': {'header': ['G21 G90 G17 G94', 'G40 G49 G80', 'G64 P0.01'], 'end': 'M2', 'tool_change': True},
 }
 
 
@@ -17,132 +18,130 @@ def f3(v):
     return '0.000' if s == '-0.000' else s
 
 
-class Yazici:
-    def __init__(self, ayar, baslik):
-        self.a = ayar
-        self.p = PROFILLER.get(ayar.profil, PROFILLER['GRBL'])
-        self.s = ['(%s)' % baslik, '(Profil: %s, birim mm)' % ayar.profil]
-        self.kesme = 0.0
-        self.bos = 0.0
-        self.konum = (0.0, 0.0)
+class Writer:
+    def __init__(self, cfg, title):
+        self.cfg = cfg
+        self.profile = PROFILES.get(cfg.profile, PROFILES['GRBL'])
+        self.lines = ['(%s)' % title, '(Profile: %s, units mm)' % cfg.profile]
+        self.cut_length = 0.0
+        self.rapid_length = 0.0
+        self.pos = (0.0, 0.0)
 
-    def yorum(self, m):
-        self.s.append('(%s)' % m)
+    def comment(self, text):
+        self.lines.append('(%s)' % text)
 
-    def basla(self):
-        a = self.a
-        self.s += self.p['bas']
-        self.s.append('G0 Z%s' % f3(a.guvenli_z))
-        self.s.append('M3 S%d' % a.devir)
-        self.s.append('G4 P3')
+    def start(self):
+        c = self.cfg
+        self.lines += self.profile['header']
+        self.lines.append('G0 Z%s' % f3(c.safe_z))
+        self.lines.append('M3 S%d' % c.rpm)
+        self.lines.append('G4 P3')
 
-    def hizli(self, x, y):
-        self.s.append('G0 X%s Y%s' % (f3(x), f3(y)))
-        self.bos += math.hypot(x - self.konum[0], y - self.konum[1])
-        self.konum = (x, y)
+    def rapid(self, x, y):
+        self.lines.append('G0 X%s Y%s' % (f3(x), f3(y)))
+        self.rapid_length += math.hypot(x - self.pos[0], y - self.pos[1])
+        self.pos = (x, y)
 
-    def kapali_yol(self, yol, z_listesi, ilerleme, dalma):
-        """Kapali yolu her z seviyesinde bir tur keser; turlar arasinda kalkmaz."""
-        self.hizli(*yol[0])
-        for z in z_listesi:
-            self.s.append('G1 Z%s F%s' % (f3(z), f3(dalma)))
-            ilk = True
-            for x, y in yol[1:] + yol[:1]:
-                self.s.append('G1 X%s Y%s%s' % (f3(x), f3(y), ' F' + f3(ilerleme) if ilk else ''))
-                ilk = False
-            self.kesme += yol_boyu(yol)
-        self.s.append('G0 Z%s' % f3(self.a.guvenli_z))
+    def closed_path(self, path, z_levels, feed, plunge):
+        """Cuts a closed path once per Z level without retracting in between."""
+        self.rapid(*path[0])
+        for z in z_levels:
+            self.lines.append('G1 Z%s F%s' % (f3(z), f3(plunge)))
+            first = True
+            for x, y in path[1:] + path[:1]:
+                self.lines.append('G1 X%s Y%s%s' % (f3(x), f3(y), ' F' + f3(feed) if first else ''))
+                first = False
+            self.cut_length += path_length(path)
+        self.lines.append('G0 Z%s' % f3(self.cfg.safe_z))
 
-    def delik(self, x, y, z, dalma):
-        self.hizli(x, y)
-        self.s.append('G1 Z%s F%s' % (f3(z), f3(dalma)))
-        self.s.append('G0 Z%s' % f3(self.a.guvenli_z))
+    def hole(self, x, y, z, plunge):
+        self.rapid(x, y)
+        self.lines.append('G1 Z%s F%s' % (f3(z), f3(plunge)))
+        self.lines.append('G0 Z%s' % f3(self.cfg.safe_z))
 
-    def takim_degistir(self, no, aciklama):
-        self.s.append('M5')
-        self.yorum('TAKIM DEGISIMI: ' + aciklama)
-        self.s.append('T%d M6' % no if self.p['takim'] else 'M0')
-        self.s.append('M3 S%d' % self.a.devir)
-        self.s.append('G4 P3')
+    def change_tool(self, number, description):
+        self.lines.append('M5')
+        self.comment('TOOL CHANGE: ' + description)
+        self.lines.append('T%d M6' % number if self.profile['tool_change'] else 'M0')
+        self.lines.append('M3 S%d' % self.cfg.rpm)
+        self.lines.append('G4 P3')
 
-    def bitir(self):
-        self.s.append('G0 Z%s' % f3(self.a.guvenli_z))
-        self.s.append('M5')
-        self.s.append('G0 X0.000 Y0.000')
-        self.s.append(self.p['son'])
-        return '\n'.join(self.s) + '\n'
-
-
-def izolasyon_gcode(sonuc, ayar):
-    y = Yazici(ayar, 'PCB izolasyon frezeleme')
-    y.yorum('Takim capi %.3f mm, derinlik %.3f mm, %d gecis, bindirme %%%g'
-            % (ayar.takim_cap, ayar.derinlik, len(sonuc.izolasyon), ayar.bindirme))
-    y.basla()
-    for k, gecis in enumerate(sonuc.izolasyon):
-        y.yorum('Gecis %d: bakirdan %.3f mm' % (k + 1, sonuc.ofsetler[k]))
-        for yol in sirala(gecis, y.konum):
-            y.kapali_yol(yol, [-abs(ayar.derinlik)], ayar.ilerleme, ayar.dalma)
-    return y.bitir(), y
+    def finish(self):
+        self.lines.append('G0 Z%s' % f3(self.cfg.safe_z))
+        self.lines.append('M5')
+        self.lines.append('G0 X0.000 Y0.000')
+        self.lines.append(self.profile['end'])
+        return '\n'.join(self.lines) + '\n'
 
 
-def delik_gcode(sonuc, ayar):
-    y = Yazici(ayar, 'PCB delik delme')
-    gruplar = {}
-    for d, px, py in sonuc.delikler:
-        gruplar.setdefault(round(d, 3), []).append((px, py))
-    y.yorum('Derinlik %.3f mm; %d delik, %d farkli cap' %
-            (ayar.delik_derinlik, len(sonuc.delikler), len(gruplar)))
-    y.yorum('Ilk takim: %.3f mm matkap' % min(gruplar))
-    y.basla()
-    for no, d in enumerate(sorted(gruplar), 1):
-        if no > 1:
-            y.s.append('G0 Z%s' % f3(ayar.guvenli_z))
-            y.takim_degistir(no, '%.3f mm matkap' % d)
-        y.yorum('T%d: %.3f mm, %d delik' % (no, d, len(gruplar[d])))
-        for px, py in nokta_sirala(gruplar[d], y.konum):
-            y.delik(px, py, -abs(ayar.delik_derinlik), ayar.delik_dalma)
-    return y.bitir(), y
+def isolation_gcode(res, cfg):
+    w = Writer(cfg, 'PCB isolation milling')
+    w.comment('Tool diameter %.3f mm, depth %.3f mm, %d passes, overlap %g%%'
+              % (cfg.tool_dia, cfg.cut_depth, len(res.isolation), cfg.overlap))
+    w.start()
+    for k, paths in enumerate(res.isolation):
+        w.comment('Pass %d: %.3f mm from copper' % (k + 1, res.offsets[k]))
+        for path in order_paths(paths, w.pos):
+            w.closed_path(path, [-abs(cfg.cut_depth)], cfg.feed, cfg.plunge)
+    return w.finish(), w
 
 
-def kontur_gcode(sonuc, ayar):
-    y = Yazici(ayar, 'PCB dis kontur kesimi')
-    y.yorum('Freze capi %.3f mm, derinlik %.3f mm, paso %.3f mm; TUTUCU KOPRU YOK'
-            % (ayar.kontur_cap, ayar.kontur_derinlik, ayar.kontur_adim))
-    y.basla()
-    derin = abs(ayar.kontur_derinlik)
-    n = max(1, int(math.ceil(derin / max(abs(ayar.kontur_adim), 1e-6) - 1e-9)))
-    zler = [-derin * (k + 1) / n for k in range(n)]
-    # Once ic bosaltmalar (kucuk alanli), en son kartin dis konturu
-    yollar = sorted(sonuc.kontur, key=lambda p: abs(_alan(p)))
-    for yol in yollar:
-        b = min(range(len(yol)), key=lambda t: (yol[t][0] - y.konum[0]) ** 2 + (yol[t][1] - y.konum[1]) ** 2)
-        y.kapali_yol(yol[b:] + yol[:b], zler, ayar.kontur_ilerleme, ayar.dalma)
-    return y.bitir(), y
+def drill_gcode(res, cfg):
+    w = Writer(cfg, 'PCB drilling')
+    groups = {}
+    for d, px, py in res.holes:
+        groups.setdefault(round(d, 3), []).append((px, py))
+    w.comment('Depth %.3f mm; %d holes, %d diameters' % (cfg.drill_depth, len(res.holes), len(groups)))
+    w.comment('First tool: %.3f mm drill' % min(groups))
+    w.start()
+    for number, d in enumerate(sorted(groups), 1):
+        if number > 1:
+            w.lines.append('G0 Z%s' % f3(cfg.safe_z))
+            w.change_tool(number, '%.3f mm drill' % d)
+        w.comment('T%d: %.3f mm, %d holes' % (number, d, len(groups[d])))
+        for px, py in order_points(groups[d], w.pos):
+            w.hole(px, py, -abs(cfg.drill_depth), cfg.drill_plunge)
+    return w.finish(), w
 
 
-def _alan(p):
+def outline_gcode(res, cfg):
+    w = Writer(cfg, 'PCB board outline')
+    w.comment('End mill %.3f mm, depth %.3f mm, %.3f mm per pass; NO HOLDING TABS'
+              % (cfg.outline_dia, cfg.outline_depth, cfg.outline_step))
+    w.start()
+    depth = abs(cfg.outline_depth)
+    n = max(1, int(math.ceil(depth / max(abs(cfg.outline_step), 1e-6) - 1e-9)))
+    z_levels = [-depth * (k + 1) / n for k in range(n)]
+    # Inner cutouts (small area) first, the board outline last
+    for path in sorted(res.outline, key=lambda p: abs(_area(p))):
+        b = min(range(len(path)), key=lambda t: (path[t][0] - w.pos[0]) ** 2 + (path[t][1] - w.pos[1]) ** 2)
+        w.closed_path(path[b:] + path[:b], z_levels, cfg.outline_feed, cfg.plunge)
+    return w.finish(), w
+
+
+def _area(p):
     return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) / 2
 
 
-def kaydet(sonuc, ayar, klasor, ad):
-    """Uretilebilen butun G-code dosyalarini yazar; [(dosya, ozet)] doner."""
-    os.makedirs(klasor, exist_ok=True)
-    cikti = []
-    isler = []
-    if any(sonuc.izolasyon):
-        isler.append(('izolasyon', izolasyon_gcode, ayar.ilerleme))
-    if sonuc.delikler:
-        isler.append(('delik', delik_gcode, ayar.delik_dalma))
-    if sonuc.kontur:
-        isler.append(('kontur', kontur_gcode, ayar.kontur_ilerleme))
-    for ek, fn, hiz in isler:
-        metin, y = fn(sonuc, ayar)
-        dosya = os.path.join(klasor, '%s_%s.nc' % (ad, ek))
-        with open(dosya, 'w', encoding='ascii', newline='\n') as f:
-            f.write(metin)
-        if ek == 'delik':
-            ozet = '%d delik' % len(sonuc.delikler)
+def save_all(res, cfg, folder, name):
+    """Writes every G-code file that can be produced; returns [(filename, summary)]."""
+    os.makedirs(folder, exist_ok=True)
+    jobs = []
+    if any(res.isolation):
+        jobs.append(('isolation', isolation_gcode, cfg.feed))
+    if res.holes:
+        jobs.append(('drill', drill_gcode, cfg.drill_plunge))
+    if res.outline:
+        jobs.append(('outline', outline_gcode, cfg.outline_feed))
+    written = []
+    for suffix, fn, speed in jobs:
+        text, w = fn(res, cfg)
+        filename = os.path.join(folder, '%s_%s.nc' % (name, suffix))
+        with open(filename, 'w', encoding='ascii', newline='\n') as f:
+            f.write(text)
+        if suffix == 'drill':
+            summary = tr('s_nholes', len(res.holes))
         else:
-            ozet = 'kesme %.0f mm (~%.1f dk), bos hareket %.0f mm' % (y.kesme, y.kesme / max(hiz, 1e-6), y.bos)
-        cikti.append((dosya, ozet))
-    return cikti
+            summary = tr('s_cut', w.cut_length, w.cut_length / max(speed, 1e-6), w.rapid_length)
+        written.append((filename, summary))
+    return written

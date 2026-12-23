@@ -1,6 +1,6 @@
-(PCB dis kontur kesimi)
-(Profil: GRBL, birim mm)
-(Freze capi 2.000 mm, derinlik 1.800 mm, paso 0.600 mm; TUTUCU KOPRU YOK)
+(PCB board outline)
+(Profile: GRBL, units mm)
+(End mill 2.000 mm, depth 1.800 mm, 0.600 mm per pass; NO HOLDING TABS)
 G21 G90 G17 G94
 G0 Z2.000
 M3 S12000

@@ -1,4 +1,4 @@
-G04 Ornek kart kenari: 30x20 mm, R2 koseler, bir dairesel bosaltma*
+G04 Sample board outline: 30x20 mm, R2 corners, one circular cutout*
 %FSLAX46Y46*%
 %MOMM*%
 %LPD*%
@@ -22,7 +22,7 @@ G01*
 X0Y2000000D01*
 G03*
 X2000000Y0I2000000J0D01*
-G04 Tam daire (baslangic = bitis)*
+G04 Full circle (start = end)*
 X19500000Y16000000D02*
 G03*
 X19500000Y16000000I-1500000J0D01*

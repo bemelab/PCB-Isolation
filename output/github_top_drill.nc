@@ -1,14 +1,14 @@
-(PCB delik delme)
-(Profil: LinuxCNC, birim mm)
-(Derinlik 1.800 mm; 36 delik, 5 farkli cap)
-(Ilk takim: 0.599 mm matkap)
+(PCB drilling)
+(Profile: LinuxCNC, units mm)
+(Depth 1.800 mm; 36 holes, 5 diameters)
+(First tool: 0.599 mm drill)
 G21 G90 G17 G94
 G40 G49 G80
 G64 P0.01
 G0 Z2.000
 M3 S12000
 G4 P3
-(T1: 0.599 mm, 14 delik)
+(T1: 0.599 mm, 14 holes)
 G0 X21.717 Y1.524
 G1 Z-1.800 F80.000
 G0 Z2.000
@@ -53,11 +53,11 @@ G1 Z-1.800 F80.000
 G0 Z2.000
 G0 Z2.000
 M5
-(TAKIM DEGISIMI: 0.899 mm matkap)
+(TOOL CHANGE: 0.899 mm drill)
 T2 M6
 M3 S12000
 G4 P3
-(T2: 0.899 mm, 6 delik)
+(T2: 0.899 mm, 6 holes)
 G0 X41.910 Y15.240
 G1 Z-1.800 F80.000
 G0 Z2.000
@@ -78,11 +78,11 @@ G1 Z-1.800 F80.000
 G0 Z2.000
 G0 Z2.000
 M5
-(TAKIM DEGISIMI: 1.016 mm matkap)
+(TOOL CHANGE: 1.016 mm drill)
 T3 M6
 M3 S12000
 G4 P3
-(T3: 1.016 mm, 10 delik)
+(T3: 1.016 mm, 10 holes)
 G0 X44.831 Y33.909
 G1 Z-1.800 F80.000
 G0 Z2.000
@@ -115,11 +115,11 @@ G1 Z-1.800 F80.000
 G0 Z2.000
 G0 Z2.000
 M5
-(TAKIM DEGISIMI: 3.200 mm matkap)
+(TOOL CHANGE: 3.200 mm drill)
 T4 M6
 M3 S12000
 G4 P3
-(T4: 3.200 mm, 4 delik)
+(T4: 3.200 mm, 4 holes)
 G0 X4.191 Y4.191
 G1 Z-1.800 F80.000
 G0 Z2.000
@@ -134,11 +134,11 @@ G1 Z-1.800 F80.000
 G0 Z2.000
 G0 Z2.000
 M5
-(TAKIM DEGISIMI: 3.251 mm matkap)
+(TOOL CHANGE: 3.251 mm drill)
 T5 M6
 M3 S12000
 G4 P3
-(T5: 3.251 mm, 2 delik)
+(T5: 3.251 mm, 2 holes)
 G0 X50.800 Y13.335
 G1 Z-1.800 F80.000
 G0 Z2.000

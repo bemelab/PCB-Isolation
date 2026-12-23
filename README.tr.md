@@ -1,47 +1,51 @@
 # PCB İzolasyon Frezeleme (Gerber → G-code)
 
+*English: [README.md](README.md)*
+
 Bakır katman Gerber (RS-274X) dosyasını okur, bakırın çevresini kazıyan izolasyon
 takım yollarını Clipper ile üretir ve G-code olarak kaydeder. İsteğe bağlı olarak
 Excellon delik dosyasından delme, kart kenarı Gerber'inden dış kontur kesimi üretir.
+Pencere ve bütün mesajlar İngilizce ve Türkçe olarak kullanılabilir.
 
 ## Kurulum
 
 Python 3.13 ve tek bir paket gerekir:
 
-```powershell
+```
 python -m pip install pyclipper
 ```
 
 ## Pencereli kullanım
 
-```powershell
-python pcb_izolasyon.py
+```
+python pcb_isolation.py
 ```
 
 1. **Bakır Gerber aç** (gerekirse **Delik** ve **Kontur** dosyalarını da aç).
 2. Soldaki ayarları değiştir, **Hesapla**'ya bas. Önizlemede turuncu = bakır,
    mavi bant = takımın kazıdığı iz (gerçek genişlikte), ince çizgiler = takım merkezi,
    beyaz daireler = delikler, mor = kontur kesimi. Teker: yakınlaş, sürükle: kaydır.
-3. **G-code kaydet** bir klasör sorar ve `ad_izolasyon.nc`, `ad_delik.nc`,
-   `ad_kontur.nc` dosyalarını yazar (üç iş ayrı takım istediği için ayrı dosya).
+3. **G-code kaydet** bir klasör sorar ve `ad_isolation.nc`, `ad_drill.nc`,
+   `ad_outline.nc` dosyalarını yazar (üç iş ayrı takım istediği için ayrı dosya).
 
-Alttaki kutuda **DIKKAT** ile başlayan satır çıkarsa bazı aralıklar takımdan dardır;
-oralarda yollar birbirinden ayrılmaz. Takım çapını küçültün.
+Dil sol üstteki kutudan seçilir; açılışta sistem diline göre gelir. Alttaki kutuda
+**DİKKAT** ile başlayan satır çıkarsa bazı aralıklar takımdan dardır; oralarda yollar
+birbirinden ayrılmaz. Takım çapını küçültün.
 
 ## Komut satırı
 
-```powershell
-python pcb_izolasyon.py --bakir ornekler\ornek_bakir.gbr --delik ornekler\ornek_delik.drl --kontur ornekler\ornek_kenar.gbr --cikis cikti --ad ornek
+```
+python pcb_isolation.py --copper examples/sample_copper.gbr --drill examples/sample_drill.drl --outline examples/sample_edge.gbr --out output --name sample --lang tr
 ```
 
-Ayarlar aynı adlarla verilir: `--takim_cap 0.15 --derinlik 0.05 --gecis 3 --bindirme 30
---ilerleme 200 --dalma 60 --devir 12000 --guvenli_z 2 --profil LinuxCNC --ayna 1 --sifirla 1`
-(tam liste: `python pcb_izolasyon.py --help`).
+Ayarlar aynı adlarla verilir: `--tool_dia 0.15 --cut_depth 0.05 --passes 3 --overlap 30
+--feed 200 --plunge 60 --rpm 12000 --safe_z 2 --profile LinuxCNC --mirror 1
+--zero_origin 1` (tam liste: `python pcb_isolation.py --help`).
 
-Üretilen dosyaları bağımsız denetlemek için aynı argümanlarla:
+Üretilen dosyaları bağımsız denetlemek için aynı argümanlarla `verify.py` çalıştırılır:
 
-```powershell
-python dogrula.py --bakir ornekler\ornek_bakir.gbr --delik ornekler\ornek_delik.drl --kontur ornekler\ornek_kenar.gbr --cikis cikti --ad ornek
+```
+python verify.py --copper examples/sample_copper.gbr --drill examples/sample_drill.drl --outline examples/sample_edge.gbr --out output --name sample
 ```
 
 ## Ayarlar
@@ -55,19 +59,20 @@ python dogrula.py --bakir ornekler\ornek_bakir.gbr --delik ornekler\ornek_delik.
 | Sol-alt köşeyi X0 Y0 yap | Yüklenen her şeyin sol-alt köşesi sıfıra taşınır |
 
 G-code: mm (G21), mutlak (G90), yalnız G0/G1. Delik dosyasında çap değişiminde GRBL için
-`M0` (dur, elle değiştir), Mach3/LinuxCNC için `Tn M6` yazılır.
+`M0` (dur, elle değiştir), Mach3/LinuxCNC için `Tn M6` yazılır. G-code içindeki
+açıklama satırları her zaman İngilizcedir.
 
 ## Doğrulama sonucu
 
-Üç kart işlendi ve `dogrula.py` hepsinde geçti: kendi örneğim (`ornekler\ornek_*`) ve
+Üç kart işlendi ve `verify.py` hepsinde geçti: `examples/sample_*` örneği ve
 GitHub'daki `curtacircuitos/pcb-tools` deposunun örnek kartının üst ve alt (aynalı)
-katmanı (`ornekler\github_pcb-tools`, Eagle çıktısı, inç, 2522 çizim).
+katmanı (`examples/github_pcb-tools`, Eagle çıktısı, inç, 2522 çizim).
 Denetlenenler: G21/G90 hareketten önce, hızlı hareketler yalnız güvenli Z'de, G0 ile
 aşağı iniş yok, her kesim kapalı kontur, takım merkezinin bakıra en kısa uzaklığı
 yarıçaptan küçük değil (ör. yarıçap 0,100 mm → ölçülen en kısa 0,1023 mm).
 
-GitHub kartında yalıtım aralığı ~0,203 mm olduğu için 0,2 mm takımla "DIKKAT" uyarısı
-çıkar; 0,15 mm ile temiz işlenir.
+GitHub kartında yalıtım aralığı ~0,203 mm olduğu için 0,2 mm takımla uyarı çıkar;
+0,15 mm ile temiz işlenir.
 
 ## Bilinen sınırlar
 
@@ -85,7 +90,7 @@ GitHub kartında yalıtım aralığı ~0,203 mm olduğu için 0,2 mm takımla "D
   Ondalık noktasız koordinatlarda biçim başlıktan okunamazsa metrik 3.3, inç 2.4 varsayılır.
 - **Dış kontur:** tutucu köprü (tab) bırakılmaz; kart son pasoda serbest kalır, bantla
   ya da kurban tablaya yapıştırarak sabitleyin. İç boşaltmalar önce kesilir. Kontur
-  denemesi yalnız kendi örnek dosyamla yapıldı (GitHub kartında kenar dosyası yoktu).
+  denemesi yalnız örnek dosyayla yapıldı (GitHub kartında kenar dosyası yoktu).
 - **Sıfır noktası:** kenar çizgisinin kalınlığı da kutuya dahil olduğundan X0 Y0, kart
   köşesinden çizgi kalınlığının yarısı kadar dışarıdadır.
 - Yükseklik haritası (auto-level), bakır temizleme (rubout), takım aşınması ve giriş

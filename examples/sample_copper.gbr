@@ -1,9 +1,9 @@
-G04 Ornek bakir katmani: standart aciklik, makro, yay, bolge ve LPC denemesi*
+G04 Sample copper layer: standard apertures, macros, arcs, a region and clear polarity*
 %FSLAX46Y46*%
 %MOMM*%
 %LPD*%
 %AMROUNDRECT*
-0 Yuvarlak koseli dikdortgen: $1=en $2=boy $3=kose yaricapi*
+0 Rounded rectangle: $1=width $2=height $3=corner radius*
 21,1,$1,$2-$3-$3,0,0,0*
 21,1,$1-$3-$3,$2,0,0,0*
 $4=$1/2-$3*
@@ -12,7 +12,7 @@ $5=$2/2-$3*
 1,1,$3+$3,0-$4,$5*
 1,1,$3+$3,0-$4,0-$5*
 1,1,$3+$3,$4,0-$5*%
-%AMTERMAL*
+%AMTHERMAL*
 7,0,0,3.0,2.2,0.5,45*%
 %ADD10C,0.4*%
 %ADD11C,1.8X0.8*%
@@ -20,11 +20,11 @@ $5=$2/2-$3*
 %ADD13O,2.4X1.2*%
 %ADD14ROUNDRECT,1.5X1.0X0.25*%
 %ADD15P,2.0X6X0*%
-%ADD16TERMAL*%
+%ADD16THERMAL*%
 %ADD17C,0.25*%
 %ADD18C,1.2*%
 G75*
-G04 Delikli padler*
+G04 Through-hole pads*
 D11*
 X4000000Y4000000D03*
 X6540000Y4000000D03*
@@ -34,7 +34,7 @@ D12*
 X4000000Y16000000D03*
 D13*
 X14000000Y14000000D03*
-G04 SMD padler*
+G04 SMD pads*
 D14*
 X20000000Y4000000D03*
 X20000000Y6000000D03*
@@ -46,7 +46,7 @@ D15*
 X26000000Y16000000D03*
 D16*
 X27000000Y11000000D03*
-G04 Yollar*
+G04 Traces*
 D10*
 G01*
 X4000000Y4000000D02*
@@ -70,7 +70,7 @@ G02*
 X26000000Y14000000I2000000J0D01*
 G01*
 X26000000Y16000000D01*
-G04 Bolge (bir kosesi yayli)*
+G04 Region (one rounded corner)*
 G36*
 X8000000Y11000000D02*
 G01*
@@ -82,7 +82,7 @@ G01*
 X8000000Y17000000D01*
 X8000000Y11000000D01*
 G37*
-G04 Bolgede acik (clear) daire, icinde ada*
+G04 Clear circle in the region with an island inside*
 %LPC*%
 D18*
 X10000000Y14000000D03*

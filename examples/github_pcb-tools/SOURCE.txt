@@ -1,0 +1,1 @@
+The files in this folder (copper.GTL, bottom_copper.GBL, ncdrill.DRD) come from the examples/gerbers folder of https://github.com/curtacircuitos/pcb-tools (Apache License 2.0). They are used unmodified, only as test input.
