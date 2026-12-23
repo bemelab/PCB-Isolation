@@ -129,3 +129,7 @@ warning; it mills cleanly with 0.15 mm.
 | `verify.py` | Independent check of the generated G-code |
 | `csharp/PcbIsolation/` | C# (WinForms, Clipper2) version |
 | `examples/`, `output/` | Input files and the G-code generated from them |
+
+## License
+
+MIT, see [LICENSE](LICENSE). The files in `examples/github_pcb-tools` come from another project under Apache License 2.0 (see `SOURCE.txt` there).

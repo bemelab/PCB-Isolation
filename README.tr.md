@@ -114,3 +114,7 @@ GitHub kartında yalıtım aralığı ~0,203 mm olduğu için 0,2 mm takımla uy
   rampası yoktur; dalma düz Z hareketidir.
 - **Gerçek makinede denenmedi.** İlk kullanımda G-code'u bir simülatörde (ör. CAMotics,
   NC Viewer) ve havada kuru çalıştırarak kontrol edin.
+
+## Lisans
+
+MIT, bkz. [LICENSE](LICENSE). `examples/github_pcb-tools` klasöründeki dosyalar başka bir projeden, Apache License 2.0 ile alınmıştır (oradaki `SOURCE.txt` dosyasına bakın).
