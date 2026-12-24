@@ -21,6 +21,7 @@ public sealed class PreviewPanel : Panel
     readonly List<GraphicsPath> passes = new();
     float scale = 1, tx, ty;            // screen = (x * scale + tx, -y * scale + ty)
     Point drag;
+    bool fitted = true;                 // false once the user zooms or pans; a fitted view follows the window size
 
     public bool ShowCopper = true, ShowSwath = true, ShowPath = true, ShowHoles = true, ShowOutline = true;
     public event Action<double, double, double>? Hover;
@@ -77,6 +78,7 @@ public sealed class PreviewPanel : Panel
         scale = (float)(0.92 * Math.Min(w / Math.Max(x1 - x0, 1e-6), hgt / Math.Max(y1 - y0, 1e-6)));
         tx = (float)(w / 2 - (x0 + x1) / 2 * scale);
         ty = (float)(hgt / 2 + (y0 + y1) / 2 * scale);
+        fitted = true;
         Invalidate();
     }
 
@@ -85,7 +87,14 @@ public sealed class PreviewPanel : Panel
         tx = cx + (tx - cx) * factor;
         ty = cy + (ty - cy) * factor;
         scale *= factor;
+        fitted = false;
         Invalidate();
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        if (fitted) Fit();                  // keep the whole board visible when the window changes size
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -164,6 +173,7 @@ public sealed class PreviewPanel : Panel
             tx += e.X - drag.X;
             ty += e.Y - drag.Y;
             drag = e.Location;
+            fitted = false;
             Invalidate();
         }
         Hover?.Invoke((e.X - tx) / scale, -(e.Y - ty) / scale, scale);
@@ -204,7 +214,9 @@ public sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
 
         const int width = 330, pad = 8, inner = width - 2 * pad;
-        var left = new Panel { Dock = DockStyle.Left, Width = width, AutoScroll = true };
+        var left = new Panel { Dock = DockStyle.Left, Width = width + SystemInformation.VerticalScrollBarWidth, AutoScroll = true };
+        MinimumSize = new Size(760, 480);
+        Padding = new Padding(0, 6, 8, 6);      // frame around the dark preview so it does not run into the window edge
         int y = pad;
         T Add<T>(T control, int x, int w, int h, bool advance = true) where T : Control
         {

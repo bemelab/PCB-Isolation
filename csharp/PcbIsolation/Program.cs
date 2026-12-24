@@ -35,6 +35,7 @@ static class Program
         var files = new Dictionary<string, string>();
         var cfg = new Settings();
         string outFolder = ".", name = "", screenshot = "";
+        bool gui = false;
         for (int i = 0; i < args.Length; i++)
         {
             string option = args[i].TrimStart('-');
@@ -49,6 +50,7 @@ static class Program
                     case "name": name = value; break;
                     case "lang": I18n.SetLanguage(value); break;
                     case "screenshot": screenshot = value; break;
+                    case "gui": gui = value == "1"; break;
                     default: ok = Settings.Property(option) != null && cfg.Set(option, value); break;
                 }
             }
@@ -67,6 +69,19 @@ static class Program
             return 2;
         }
 
+        if (gui)
+        {
+            // Opens the window with the given files already loaded
+            var window = new MainForm();
+            window.Shown += (_, _) =>
+            {
+                if (files.TryGetValue("copper", out var c)) window.LoadFile("copper", c);
+                if (files.TryGetValue("drill", out var d)) window.LoadFile("drill", d);
+                if (files.TryGetValue("outline", out var e)) window.LoadFile("edge", e);
+            };
+            Application.Run(window);
+            return 0;
+        }
         if (screenshot != "")
         {
             // Opens the window with the given files and saves a picture of it
